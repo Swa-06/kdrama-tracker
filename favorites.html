@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KDrama Tracker — Favorites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+<style>
+  /* Favorites-only additions — kept local so style.css stays untouched. */
+  .page-hero { padding: 56px 32px 12px; text-align: center; }
+  .page-hero .eyebrow { display: inline-block; font-size: 0.78rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 10px; }
+  .page-hero h1 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); font-weight: 700; }
+  .page-hero p { color: var(--text-muted); margin: 10px auto 0; max-width: 560px; }
+  .page-hero .hero-stat { display: inline-flex; flex-direction: column; align-items: center; margin-top: 26px; }
+  .page-hero .hero-stat strong { font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; }
+  .page-hero .hero-stat span { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+  <!-- ============ NAV ============ -->
+  <header class="site-header">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">凛</span>
+        <span class="brand-text">KDrama<b>Tracker</b></span>
+      </a>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="watchlist.html" class="nav-link">Watchlist</a>
+        <a href="favorites.html" class="nav-link active">Favorites</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">
+          <svg id="iconMoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="iconSun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ PAGE HEADER ============ -->
+  <section class="page-hero">
+    <p class="eyebrow">Your favorites</p>
+    <h1>The dramas you loved most.</h1>
+    <p>Every title you've hearted, regardless of watch status. Filter by genre or click into a card to update your progress.</p>
+    <div class="hero-stat"><strong id="statFavoritesTotal">0</strong><span>Favorited titles</span></div>
+  </section>
+
+  <main>
+    <!-- ============ FAVORITES ============ -->
+    <section class="rail-section" style="margin-top:16px;">
+      <div class="rail-head">
+        <h2>♥ Your Favorites</h2>
+        <div class="genre-filters" id="favoritesFilters"></div>
+      </div>
+      <div class="rail-head" style="margin-top:-8px; margin-bottom:8px;">
+        <span></span>
+        <span class="rail-count" id="favoritesCount"></span>
+      </div>
+      <div class="card-grid" id="favoritesGrid"></div>
+      <div class="empty-state" id="favoritesEmpty" hidden>
+        <p class="empty-title">No favorites yet</p>
+        <p class="empty-sub">Tap the ♥ on any drama card — from Home, Watchlist, or Dashboard — to add it here, or switch genre filters if you're just narrowing down your list.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>KDrama Tracker · All data stays on this device (Local Storage) · No account needed</p>
+  </footer>
+
+  <!-- ============ DRAMA DETAILS MODAL ============ -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="dramaModal" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+      <div class="modal-body">
+        <div class="modal-poster">
+          <img id="modalPoster" src="" alt="" />
+          <span class="modal-rating"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01z"/></svg><span id="modalRating"></span></span>
+        </div>
+        <div class="modal-info">
+          <span class="modal-status-badge" id="modalStatusBadge"></span>
+          <h2 id="modalTitle"></h2>
+          <div class="modal-meta">
+            <span id="modalYear"></span>
+            <span class="dot">•</span>
+            <span id="modalEpisodes"></span>
+            <span class="dot">•</span>
+            <span id="modalGenres"></span>
+          </div>
+          <p class="modal-desc" id="modalDesc"></p>
+
+          <div class="modal-progress" id="modalProgressWrap">
+            <label for="modalEpisodeInput">Episodes watched</label>
+            <div class="progress-controls">
+              <input type="number" id="modalEpisodeInput" min="0" value="0" />
+              <span id="modalEpisodeTotal">/ 0</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="modalProgressFill"></div></div>
+          </div>
+
+          <div class="status-buttons" id="modalStatusButtons"></div>
+
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="modalWatchlistBtn">+ Add to Watchlist</button>
+            <button class="btn btn-ghost" id="modalFavoriteBtn">♥ Add to Favorites</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TOASTS ============ -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <!-- Card template used by shared-ui.js -->
+  <template id="dramaCardTemplate">
+    <article class="drama-card">
+      <div class="card-poster">
+        <img class="card-poster-img" src="" alt="" />
+        <div class="card-progress-ring"><svg viewBox="0 0 44 44"><circle class="ring-bg" cx="22" cy="22" r="19"></circle><circle class="ring-fill" cx="22" cy="22" r="19"></circle></svg><span class="ring-label"></span></div>
+        <span class="card-status-badge"></span>
+        <button class="card-fav-btn" aria-label="Toggle favorite">♥</button>
+      </div>
+      <div class="card-body">
+        <h3 class="card-title"></h3>
+        <p class="card-genre"></p>
+        <div class="card-footer">
+          <span class="card-rating"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01z"/></svg><span></span></span>
+          <span class="card-episodes"></span>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="data.js"></script>
+  <script src="storage.js"></script>
+  <script src="shared-ui.js"></script>
+  <script src="favorites.js"></script>
+</body>
+</html>
